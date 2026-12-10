@@ -104,7 +104,7 @@ h1{font-weight:900;font-size:clamp(32px,7vw,46px);line-height:1.02;margin:0 0 14
 </style>
 <header class="top"><div class="fh" id="fh"></div><div class="topin">
 <div><h1>Quand est-ce qu'on se voit&nbsp;?</h1>
-<div class="next" id="hero"><small>Prochain moment ensemble</small><b>—</b><div class="more"></div></div></div>
+<div class="next" id="hero"><small>Prochain moment pour se voir</small><b>—</b><div class="more"></div></div></div>
 <div class="fan intro" id="fan"></div>
 </div></header>
 
@@ -269,14 +269,16 @@ h1{font-weight:900;font-size:clamp(32px,7vw,46px);line-height:1.02;margin:0 0 14
 .note{font-family:Caveat,cursive;font-weight:700;font-size:22px;line-height:1.1;color:var(--a);margin:6px 0 0}
 </style>
 <section id="s0">
-<p class="hint">Notre planning commun : cochez les heures où on peut se voir. Touche une heure 1 fois = libre, 2 fois = peut-être, 3 fois = efface.</p>
-<div class="pmode" id="pmode" role="radiogroup" aria-label="Mode du planning"><button data-pm="" aria-pressed="true">✅ Libre</button><button data-pm="z" aria-pressed="false">🚫 Zelia absente</button><button data-pm="l" aria-pressed="false">🚫 Louis absent</button></div>
-<p class="hint" id="pmHint" hidden>Mode absence : touche les heures où tu n'es pas dispo. Touche encore pour enlever.</p>
-<style>.pmode{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.pmode button{flex:1 1 auto;min-height:42px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px;cursor:pointer;padding:0 10px;white-space:nowrap}
-.pmode button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.h.abs{background:repeating-linear-gradient(135deg,light-dark(#eee,#333) 0 6px,light-dark(#f8f8f8,#2a2a2a) 6px 12px);border-color:light-dark(#ccc,#555);color:var(--mute);flex-direction:column;line-height:1.05;font-size:12px}
-.h.abs small{font-size:10px;font-weight:800;color:#c0392b}</style>
-<div class="legend"><span><i style="background:var(--ok)"></i>Libre</span><span><i style="background:repeating-linear-gradient(135deg,#f5a52466 0 3px,#f5a5241a 3px 6px);border:2px solid var(--may)"></i>Peut-être</span><span><i style="background:light-dark(#ffe1e7,#45162c)"></i>Activité</span><span><i style="background:repeating-linear-gradient(135deg,#ddd 0 3px,#f5f5f5 3px 6px);border:1px solid #ccc"></i>Absent</span></div>
+<p class="hint">Chacun remplit sa ligne. Touche une heure : 1× libre, 2× peut-être, 3× absent, 4× efface. La ligne verte montre quand on peut se voir.</p>
+<style>.pr{display:grid;grid-template-columns:46px repeat(16,minmax(0,1fr));gap:2px;align-items:center;margin-bottom:5px}
+.pr .n{font-size:12px;font-weight:900}.pr.sc{margin-bottom:3px}.pr.sc span{font-size:10px;color:var(--mute);font-weight:700;white-space:nowrap}
+.c{height:40px;border-radius:6px;border:0;background:light-dark(#efece6,#2c2c2c);padding:0;cursor:pointer;transition:background .15s,transform .15s}
+.c.z1{background:#ff4d6d}.c.z2{background:light-dark(#ffc2cf,#7a2a3c)}.c.l1{background:#7b3f80}.c.l2{background:light-dark(#dcc6e3,#4e2c55)}
+.c.ab{background:repeating-linear-gradient(135deg,light-dark(#cfcac0,#555) 0 4px,light-dark(#efece6,#2c2c2c) 4px 8px)}
+.c.bz{background:light-dark(#d3d1c7,#4a4a4a);cursor:not-allowed}.c.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.see{margin-top:8px;background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:12px;padding:9px 11px;font-size:14px;color:var(--ok);font-weight:700;line-height:1.4}
+.see b{font-weight:900}.see.no{background:light-dark(#f3f1ec,#262626);color:var(--mute)}</style>
+<div class="legend"><span><i style="background:#ff4d6d"></i>Zelia libre</span><span><i style="background:#7b3f80"></i>Louis libre</span><span><i style="background:#ffc2cf"></i>Peut-être</span><span><i style="background:repeating-linear-gradient(135deg,#cfcac0 0 3px,#efece6 3px 6px)"></i>Absent</span><span><i style="background:#d3d1c7"></i>Activité</span></div>
 <div id="days"></div>
 </section>
 
@@ -448,7 +450,9 @@ const busyW=(d,h,w)=>S.r.find(r=>r.w===w&&r.days.includes(d.getDay())&&h>=r.f&&h
 const stW=(d,h,w)=>busyW(d,h,w)?0:(DD(w)[key(d)]||{})[h]||0;
 const busyAny=(d,h)=>S.r.find(r=>r.days.includes(d.getDay())&&h>=r.f&&h<r.t);
 const absW=(d,h)=>((S.ab||{})[key(d)]||{})[h]||"";
-const st=(d,h)=>busyAny(d,h)||absW(d,h)?0:(S.d[key(d)]||{})[h]||0;
+const stP=(d,h,w)=>busyW(d,h,w)?-1:absW(d,h).includes(w)?3:(DD(w)[key(d)]||{})[h]||0;
+const st=(d,h)=>{const z=stP(d,h,"z"),l=stP(d,h,"l");return z>0&&z<3&&l>0&&l<3?(z===1&&l===1?1:2):0};
+const rngs=(d,kind)=>{const o=[];for(let h=H0;h<H1;h++){if(st(d,h)===kind){let e=h;while(e+1<H1&&st(d,e+1)===kind)e++;o.push(hh(h)+"–"+hh(e+1));h=e}}return o};
 let pMode="";
 const pol=(id,i,cls="")=>`<div class="pol ${cls}"><img src="${esc(srcOf(id))}" alt="Photo" loading="lazy"><span class="cap hand">${CAPS[i%CAPS.length]}</span></div>`;
 
@@ -624,16 +628,19 @@ function render(){
   let ok=0,may=0;
   const out=[];
   days.forEach((d,i)=>{const k=key(d);let n1=0,n2=0;
-    const cells=HOURS.map(h=>{const b=busyAny(d,h);
-      if(b)return `<button class="h busy" disabled title="${esc(NM[b.w]+" : "+b.n)}">${h}h</button>`;
-      const ab=absW(d,h);if(ab)return `<button class="h abs" data-k="${k}" data-h="${h}" aria-label="${h}h ${ab.split("").map(w=>NM[w]).join(" et ")} absent">${h}h<small>${ab.split("").map(w=>w==="z"?"Zelia":"Louis").join("+")} ✕</small></button>`;
-      const s=st(d,h);if(s===1)n1++;if(s===2)n2++;
-      return `<button class="h${s===1?" on":s===2?" may":""}" data-k="${k}" data-h="${h}" aria-label="${h}h ${s===1?"libre":s===2?"peut-être":"non renseigné"}">${h}h</button>`}).join("");
+    HOURS.forEach(h=>{const s=st(d,h);if(s===1)n1++;if(s===2)n2++});
+    const row=w=>`<div class="pr"><span class="n" style="color:${w==="z"?"#ff4d6d":"light-dark(#7b3f80,#c79bd0)"}">${NM[w]}</span>`+HOURS.map(h=>{const b=busyW(d,h,w);
+      if(b)return `<button class="c bz" disabled title="${esc(b.n)}" aria-label="${h}h ${NM[w]} : ${esc(b.n)}"></button>`;
+      const v=stP(d,h,w);return `<button class="c${v===1?" "+w+"1":v===2?" "+w+"2":v===3?" ab":""}" data-w="${w}" data-k="${k}" data-h="${h}" aria-label="${h}h ${NM[w]} ${["non renseigné","libre","peut-être","absent"][v]}"></button>`}).join("")+`</div>`;
+    const sc=`<div class="pr sc"><span></span>${HOURS.map(h=>`<span>${(h-HOURS[0])%2?"":h===HOURS[0]?h+"h":h}</span>`).join("")}</div>`;
+    const r1=rngs(d,1),r2=rngs(d,2);
+    const see=r1.length||r2.length?`<div class="see"><b>On peut se voir</b> ${r1.join(" · ")}${r2.length?`<span style="opacity:.8">${r1.length?" · ":""}peut-être ${r2.join(" · ")}</span>`:""}</div>`:`<div class="see no">Pas encore de créneau pour se voir</div>`;
+    const cells=sc+row("z")+row("l")+see;
     ok+=n1;may+=n2;
     const acts=S.r.filter(r=>r.days.includes(d.getDay())).sort((a,b)=>a.f-b.f).map(r=>NM[r.w]+" : "+esc(r.n)+" "+hh(r.f)+"–"+hh(r.t)).join(" · ");
     const dn=dayNum(d),pid=S.p.length?S.p[dn%S.p.length]:null;
     const mini=pid?`<div class="mini" style="--r:${dn%2?4:-4}deg"><img src="${esc(srcOf(pid))}" alt="Photo de nous" loading="lazy"><span class="cap hand">${esc(MINI[dn%MINI.length])}</span></div>`:"";
-    out.push(`<div class="day${i===0?" today":""}"><div class="dtop"><div><div class="dh"><b>${fmt(d,i)}</b><div class="r">${n1?`<span class="tag ok">${n1} h libre${n1>1?"s":""}</span>`:""}${n2?`<span class="tag may">${n2} h peut-être</span>`:""}</div></div><p class="note">${esc(NOTES[dn%NOTES.length])}</p><button class="all" data-all="${k}" style="margin-top:8px">${n1||n2?"Tout effacer":"Libres toute la journée"}</button></div>${mini}</div><div class="hrs">${cells}</div>${acts?`<div class="acts">${acts}</div>`:""}</div>`);
+    out.push(`<div class="day${i===0?" today":""}"><div class="dtop"><div><div class="dh"><b>${fmt(d,i)}</b><div class="r">${n1?`<span class="tag ok">${n1} h pour se voir</span>`:""}</div></div><p class="note">${esc(NOTES[dn%NOTES.length])}</p></div>${mini}</div><div>${cells}</div>${acts?`<div class="acts">${acts}</div>`:""}</div>`);
   });
   $("days").innerHTML=out.join("");
   if(!window.__daysAnim&&!RM){window.__daysAnim=1;[...$("days").children].forEach((c,i)=>{c.classList.add("din");c.style.animationDelay=Math.min(i,8)*70+"ms"})}
@@ -641,10 +648,10 @@ function render(){
   nextAt=b?new Date(b.d.getFullYear(),b.d.getMonth(),b.d.getDate(),b.h).getTime():null;
   {const nk=b?key(b.d)+"-"+b.h:null;if(lastNextKey===null&&nk)confetti();lastNextKey=nk}
   if(b){hero.querySelector("b").textContent=fmt(b.d,b.i)+" · "+hh(b.h)+"–"+hh(b.e+1);
-    hero.querySelector(".more").textContent=ok+" h libre"+(ok>1?"s":"")+(may?" · "+may+" h peut-être":"")+" sur 2 semaines"}
+    hero.querySelector(".more").textContent=ok+" h pour se voir"+(may?" · "+may+" h peut-être":"")+" sur 2 semaines"}
   else if(m){hero.querySelector("b").textContent="Peut-être "+fmt(m.d,m.i).toLowerCase()+" · "+hh(m.h)+"–"+hh(m.e+1);
     hero.querySelector(".more").textContent="Rien de sûr pour l'instant"}
-  else{hero.querySelector("b").textContent="Pas encore de moment ensemble";hero.querySelector(".more").textContent="Cochez les heures où on peut se voir."}
+  else{hero.querySelector("b").textContent="Pas encore de créneau";hero.querySelector(".more").textContent="Remplissez chacun votre ligne dans le planning."}
   $("fan").innerHTML=S.p.length?fanIdx.slice(0,Math.min(3,S.p.length)).map((j,i)=>pol(S.p[j%S.p.length],j)).join(""):`<div class="pol ph" id="phGo"><div class="blank">Ajoute vos photos ici</div><span class="cap hand">nous ♡</span></div>`;
   $("list").innerHTML=S.r.length?S.r.map((r,j)=>`<div class="it"><div><b>${NM[r.w]} · ${esc(r.n)}</b><span>${WD.filter(w=>r.days.includes(w[1])).map(w=>WDN[w[1]]).join(", ")} · ${hh(r.f)}–${hh(r.t)}</span></div><button class="del" data-del="${j}">Supprimer</button></div>`).join(""):`<p class="empty">Aucune activité. Par exemple : « Entraînement », mardi et jeudi, 18h–20h.</p>`;
   $("pics").innerHTML=S.p.length?S.p.map((id,i)=>admin?pol(id,i).replace("</div>",`<button class="x" data-px="${i}" aria-label="Retirer la photo">×</button></div>`):pol(id,i)).join(""):`<p class="empty">Pas encore de photos. Elles apparaîtront en haut et entre les jours du planning.</p>`;
@@ -696,19 +703,17 @@ function save(){
   },800);
 }
 
-$("pmode").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(!b)return;pMode=b.dataset.pm;
-  $("pmode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("pmHint").hidden=!pMode});
 $("days").addEventListener("click",e=>{
-  const a=e.target.closest("[data-all]");
-  if(a){const k=a.dataset.all,d=days.find(x=>key(x)===k);
-    if(Object.keys(S.d[k]||{}).some(h=>!busyAny(d,+h)))delete S.d[k];else{const o={};HOURS.filter(h=>!busyAny(d,h)).forEach(h=>o[h]=1);S.d[k]=o}act("planning");render();save();return}
-  const b=e.target.closest("button[data-h]");if(!b)return;
-  if(pMode){const k=b.dataset.k,h=b.dataset.h,A=S.ab[k]||{};let v=A[h]||"";v=v.includes(pMode)?v.replace(pMode,""):[...new Set((v+pMode).split(""))].sort().reverse().join("");
-    if(v)A[h]=v;else delete A[h];if(Object.keys(A).length)S.ab[k]=A;else delete S.ab[k];act("absence",pMode);render();save();vib(10);
-    const nb=document.querySelector(`.h[data-k="${k}"][data-h="${h}"]`);if(nb)nb.classList.add("pop");return}
-  const k=b.dataset.k,h=b.dataset.h,o=S.d[k]||{};const s=((o[h]||0)+1)%3;
-  if(s)o[h]=s;else delete o[h];if(Object.keys(o).length)S.d[k]=o;else delete S.d[k];act("planning");render();save();
-  vib(10);const nb=document.querySelector(`.h[data-k="${k}"][data-h="${h}"]`);if(nb){nb.classList.add("pop");if(s===1){const [cx,cy]=centerOf(nb);burst(cx,cy,["✨","💚","✦"],8,55)}}});
+  const b=e.target.closest("button[data-w]");if(!b)return;
+  const w=b.dataset.w,k=b.dataset.k,h=b.dataset.h,d=days.find(x=>key(x)===k);if(!d)return;
+  const cur=stP(d,+h,w),nx=(cur+1)%4,D=DD(w),o=D[k]||{},A=S.ab[k]||{};
+  delete o[h];let v=(A[h]||"").replace(w,"");
+  if(nx===1||nx===2)o[h]=nx;if(nx===3)v=[...new Set((v+w).split(""))].sort().reverse().join("");
+  if(Object.keys(o).length)D[k]=o;else delete D[k];
+  if(v)A[h]=v;else delete A[h];if(Object.keys(A).length)S.ab[k]=A;else delete S.ab[k];
+  const was=st(d,+h);act(nx===3?"absence":"planning",nx===3?w:null);render();save();vib(10);
+  const nb=document.querySelector(`.c[data-w="${w}"][data-k="${k}"][data-h="${h}"]`);
+  if(nb){nb.classList.add("pop");if(st(d,+h)===1&&was!==1){const [cx,cy]=centerOf(nb);burst(cx,cy,["💚","✨","💕"],10,60)}}});
 $("fWho").addEventListener("click",e=>{const b=e.target.closest("[data-fw]");if(!b)return;fWho=b.dataset.fw;meRows()});
 
 function tab(n){curTab=n;for(const i of [0,1,2,3,4]){$("s"+i).style.display=i===n?"block":"none";$("t"+i).setAttribute("aria-selected",i===n)}const s=$("s"+n);s.classList.remove("tin");void s.offsetWidth;s.classList.add("tin");tabInd()}
